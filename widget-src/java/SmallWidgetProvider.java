@@ -90,11 +90,6 @@ public class SmallWidgetProvider extends AppWidgetProvider {
 
     /** The widget's chosen person, or the next upcoming birthday if none is chosen. */
     private static JSONObject pickBirthday(Context ctx, int appWidgetId) {
-        String chosen = WidgetPrefs.getWidgetPerson(ctx, appWidgetId);
-        if (chosen != null) {
-            JSONObject b = WidgetPrefs.findBirthday(ctx, chosen);
-            if (b != null) return b;
-        }
         List<JSONObject> all = WidgetPrefs.loadBirthdays(ctx);
         JSONObject best = null;
         int bestDays = Integer.MAX_VALUE;
