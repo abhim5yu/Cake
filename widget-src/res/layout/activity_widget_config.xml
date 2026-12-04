@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget setup screen: pick a person, transparency, and text color. -->
+<!-- Widget setup screen: transparency and text color. Birthday is chosen automatically. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="#FF0D0E10"
     android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Choose a person"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="#FF9A9892"
-        android:layout_marginBottom="8dp" />
-
-    <ListView
-        android:id="@+id/w_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
 
     <TextView
         android:id="@+id/w_alpha_lbl"
