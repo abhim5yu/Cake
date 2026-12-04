@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DIAGNOSTIC: minimal 2x2 layout. Same view IDs as before, but no ImageView. -->
+<!-- 2x2 widget layout. Keep all views compatible with Android RemoteViews. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FF16181C">
 
-    <View
+    <ImageView
         android:id="@+id/w_photo"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop" />
 
-    <View
+    <TextView
         android:id="@+id/w_scrim"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:text="" />
 
     <LinearLayout
         android:layout_width="match_parent"
