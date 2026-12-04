@@ -274,8 +274,8 @@ function valid(p){return p&&typeof p.id==="string"&&typeof p.name==="string"&&p.
 function lsGet(k,fb){try{var v=JSON.parse(localStorage.getItem(k));return v==null?fb:v}catch(e){return fb}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 var P=(function(){var d=lsGet(KEY,[]);return Array.isArray(d)?d.filter(valid):[]})();
-var CakeWidget=(window.Capacitor&&window.Capacitor.registerPlugin)?window.Capacitor.registerPlugin("CakeWidget"):null;
-function syncWidget(){if(!CakeWidget)return;try{CakeWidget.syncBirthdays({birthdays:P.map(function(p){return{id:p.id,name:p.name,month:p.month,day:p.day,year:p.year||null,photo:cleanPhoto(p.photo),pinned:!!p.pinned}})}).catch(function(){})}catch(e){}}
+var CakeWidget=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CakeWidget)||((window.Capacitor&&typeof window.Capacitor.registerPlugin==="function")?window.Capacitor.registerPlugin("CakeWidget"):null);
+function syncWidget(){if(!CakeWidget||typeof CakeWidget.syncBirthdays!=="function")return;try{var r=CakeWidget.syncBirthdays({birthdays:P.map(function(p){return{id:p.id,name:p.name,month:p.month,day:p.day,year:p.year||null,photo:cleanPhoto(p.photo),pinned:!!p.pinned}})});if(r&&typeof r.catch==="function")r.catch(function(e){console.warn("Cake widget sync failed",e)})}catch(e){console.warn("Cake widget sync failed",e)}}
 function save(){var ok=lsSet(KEY,P);if(ok)syncWidget();return ok}
 window.cakeOpenWish=function(id){try{openWish(id)}catch(e){}};
 var self_=(function(){var d=lsGet(KEY+".self",null);return d&&d.month&&d.day?d:null})();
@@ -640,7 +640,7 @@ function maybeNotify(){var t=today(),fresh=[],N=settings.remindDays;
  fresh.forEach(function(f){try{localStorage.setItem(f.k,"1")}catch(e){}})}
 
 /* boot */
-document.addEventListener("visibilitychange",function(){if(!document.hidden){renderHome(false);renderCal();maybeNotify()}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){renderHome(false);renderCal();maybeNotify();syncWidget()}});
 renderHome(true);renderCal();placeInd();
 (function(){var t=today(),any=enrich(t).some(function(e){return e.days===0})||(self_&&occ(self_,t).days===0);if(any)setTimeout(function(){confetti(140)},450)})();
 maybeNotify();
