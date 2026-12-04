@@ -8,5 +8,6 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_small"
     android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable"
     android:description="@string/widget_small_label"
     android:configure="com.abhim5yu.cake.widgets.WidgetConfigActivity" />
