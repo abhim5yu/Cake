@@ -8,20 +8,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ListView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.abhim5yu.cake.R;
 
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Shown when a widget is first added (and from the widget's settings).
@@ -31,10 +25,6 @@ import java.util.List;
 public class WidgetConfigActivity extends Activity {
 
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
-    private List<JSONObject> people = new ArrayList<>();
-    private String selectedId;
-
-    private ListView list;
     private SeekBar alpha;
     private TextView alphaLabel;
     private EditText colorHex;
@@ -57,29 +47,10 @@ public class WidgetConfigActivity extends Activity {
             return;
         }
 
-        list = findViewById(R.id.w_list);
         alpha = findViewById(R.id.w_alpha);
         alphaLabel = findViewById(R.id.w_alpha_lbl);
         colorHex = findViewById(R.id.w_color);
         Button save = findViewById(R.id.w_save);
-
-        people = WidgetPrefs.loadBirthdays(this);
-        List<String> names = new ArrayList<>();
-        for (JSONObject p : people) names.add(p.optString("name", "?"));
-
-        list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
-        list.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_single_choice, names));
-
-        // Preselect the saved person, if any.
-        selectedId = WidgetPrefs.getWidgetPerson(this, appWidgetId);
-        for (int i = 0; i < people.size(); i++) {
-            if (people.get(i).optString("id").equals(selectedId)) {
-                list.setItemChecked(i, true);
-                break;
-            }
-        }
-        list.setOnItemClickListener((parent, view, position, id) ->
-                selectedId = people.get(position).optString("id"));
 
         // Transparency: 0 = opaque, 100 = fully transparent.
         int savedAlpha = WidgetPrefs.getWidgetAlpha(this, appWidgetId);
@@ -116,8 +87,7 @@ public class WidgetConfigActivity extends Activity {
         // Same keys WidgetPrefs reads. Keep these in sync with WidgetPrefs.
         SharedPreferences.Editor ed = getSharedPreferences(CakeWidgetPlugin.PREFS, MODE_PRIVATE).edit();
         String prefix = "widget_" + appWidgetId + "_";
-        if (selectedId != null) ed.putString(prefix + "person", selectedId);
-        else ed.remove(prefix + "person");
+        ed.remove(prefix + "person");
         ed.putInt(prefix + "alpha", alpha.getProgress());
         ed.putInt(prefix + "color", color);
         if (!ed.commit()) {
