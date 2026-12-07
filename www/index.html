@@ -394,8 +394,10 @@ var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 
 /* overlay stack: Android back closes the top one */
 var stack=[],histOK=true;
-function openOv(id){var el=$(id);if(el.classList.contains("on"))return;el.classList.add("on");stack.push(id);document.body.classList.add("lock");
- try{history.pushState({o:stack.length},"")}catch(e){histOK=false}}
+function openOv(id,swapFromId){var el=$(id);if(el.classList.contains("on"))return;
+ if(swapFromId){var idx=stack.lastIndexOf(swapFromId);if(idx>-1){$(swapFromId).classList.remove("on");stack.splice(idx,1)}}
+ el.classList.add("on");stack.push(id);document.body.classList.add("lock");
+ try{if(swapFromId)history.replaceState({o:stack.length},"");else history.pushState({o:stack.length},"")}catch(e){histOK=false}}
 function hideTop(){var id=stack.pop();if(id)$(id).classList.remove("on");if(!stack.length)document.body.classList.remove("lock")}
 function closeOv(id){if(stack[stack.length-1]!==id)return;if(histOK){try{history.back();return}catch(e){}}hideTop()}
 addEventListener("popstate",function(){if(stack.length)hideTop()});
@@ -432,12 +434,12 @@ function setPhoto(src){photo=cleanPhoto(src)||null;var v=$("fpv"),n=$("fn").valu
 $("fn").oninput=function(){if(!photo)setPhoto(null)};
 function updatePinBtn(){$("pinToggle").classList.toggle("on",tempPinned);$("pinToggle").setAttribute("aria-pressed",tempPinned)}
 $("pinToggle").onclick=function(){tempPinned=!tempPinned;updatePinBtn()};
-function openForm(id,pre){editId=id||null;var p=id?byId(id):null,t=today();$("fe").textContent="";$("cf").classList.remove("on");
+function openForm(id,pre,swapFrom){editId=id||null;var p=id?byId(id):null,t=today();$("fe").textContent="";$("cf").classList.remove("on");
  $("ft").textContent=p?"Edit birthday":"New birthday";$("fdl").style.display=p?"":"none";$("fshare").style.display=p?"":"none";
  $("fn").value=p?p.name:"";$("fy").value=p&&p.year?p.year:"";$("fp").value=p&&p.phone?p.phone:"";
  var pm=pre&&pre.indexOf("-")>0?pre.split("-"):null;
  FM.m=p?p.month:(pm?+pm[0]:t.getMonth()+1);FM.d=p?p.day:(pm?+pm[1]:t.getDate());fsync();
- setPhoto(p?p.photo:null);tempPinned=!!(p&&p.pinned);updatePinBtn();openOv("ovF")}
+ setPhoto(p?p.photo:null);tempPinned=!!(p&&p.pinned);updatePinBtn();openOv("ovF",swapFrom)}
 $("add").onclick=function(){openForm(null)};
 $("fpb").onclick=function(){$("ff").click()};
 $("fpr").onclick=function(){setPhoto(null)};
@@ -471,7 +473,7 @@ $("fpick").onclick=function(){var c=navigator.contacts;
 function openPreview(id){var p=byId(id);if(!p)return;var t=today(),o=occ(p,t),age=p.year?o.year-p.year:null,ph=cleanPhoto(p.photo);
  $("pvAv").className="av"+(ph?"":" t"+tint(p.name));$("pvAv").innerHTML=ph?'<img alt="" src="'+ph+'">':esc(ini(p.name));
  $("pvn").textContent=p.name;$("pvSub").innerHTML=subHtml({days:o.days,date:o.date,turns:age})+(p.phone?" · "+esc(p.phone):"");
- $("pvEdit").onclick=function(){closeOv("ovPrev");openForm(id)};$("pvWish").onclick=function(){closeOv("ovPrev");openWish(id)};
+ $("pvEdit").onclick=function(){openForm(id,null,"ovPrev")};$("pvWish").onclick=function(){openWish(id,"ovPrev")};
  var ca=$("pvCall");if(p.phone){ca.href=telHref(p);ca.style.display="";ca.setAttribute("aria-label","Call "+p.name)}else ca.style.display="none";
  openOv("ovPrev")}
 $("pvEdit").innerHTML=EDIT;$("pvCall").innerHTML=CALL;
@@ -560,9 +562,9 @@ function renderTpls(sel){var T=tplList(wp);wTpls=T.list.map(function(x){return{k
 function renderHist(){var hist=(wishlog[wp.id]||[]).slice(-10).reverse(),hw=$("histwrap");
  if(!hist.length){hw.style.display="none";return}hw.style.display="block";
  $("histrow").innerHTML=hist.map(function(h){return'<div class="chip"><button type="button" data-ts="'+h.ts+'">'+esc(h.text.slice(0,40)+(h.text.length>40?"…":""))+'</button><button type="button" class="x" data-dts="'+h.ts+'" aria-label="Remove">×</button></div>'}).join("")}
-function openWish(id){var p=byId(id);if(!p)return;wp=p;var cur=renderTpls();
+function openWish(id,swapFrom){var p=byId(id);if(!p)return;wp=p;var cur=renderTpls();
  $("wm").value=(wTpls.filter(function(x){return x.k===cur})[0]||wTpls[0]).text;renderHist();
- $("wto").textContent=p.phone?"To: "+p.name+" · "+p.phone:"No number saved. Pick the contact in the app.";$("wd").textContent="";openOv("ovW")}
+ $("wto").textContent=p.phone?"To: "+p.name+" · "+p.phone:"No number saved. Pick the contact in the app.";$("wd").textContent="";openOv("ovW",swapFrom)}
 $("tplrow").onclick=function(e){var cx=e.target.closest("[data-cx]");
  if(cx){tpls=tpls.filter(function(t){return t.id!==cx.dataset.cx});lsSet(KEY+".tpl",tpls);renderTpls();toast("Template removed");return}
  var b=e.target.closest("[data-k]");if(!b)return;[].forEach.call($("tplrow").querySelectorAll("[data-k]"),function(c){c.classList.toggle("hot",c===b)});
