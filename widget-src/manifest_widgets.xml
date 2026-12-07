@@ -47,6 +47,21 @@
             android:resource="@xml/widget_large_info" />
     </receiver>
 
+    <!-- Target of the once-a-day alarm scheduled by WidgetUpdateScheduler.
+         Not triggered by any system broadcast, so it stays unexported. -->
+    <receiver
+        android:name="com.abhim5yu.cake.widgets.WidgetAlarmReceiver"
+        android:exported="false" />
+
+    <!-- Re-arms the daily alarm after a reboot (AlarmManager alarms don't survive one). -->
+    <receiver
+        android:name="com.abhim5yu.cake.widgets.BootReceiver"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.BOOT_COMPLETED" />
+        </intent-filter>
+    </receiver>
+
     <activity
         android:name="com.abhim5yu.cake.widgets.WidgetConfigActivity"
         android:exported="true"

@@ -76,13 +76,21 @@ jobs:
           python3 - <<'PY'
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p, encoding="utf-8").read()
+          # Permission needed by BootReceiver, which re-arms the daily widget
+          # refresh alarm after a reboot. Must be a direct child of
+          # <manifest>, so it's inserted separately from the <application>
+          # contents below.
+          perm = '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n'
+          if "RECEIVE_BOOT_COMPLETED" not in s:
+              s = s.replace("<application", perm + "\n    <application", 1)
           if "SmallWidgetProvider" not in s:
               snippet = open("widget-src/manifest_widgets.xml", encoding="utf-8").read()
               s = s.replace("</application>", snippet + "\n    </application>", 1)
-              open(p, "w", encoding="utf-8").write(s)
+          open(p, "w", encoding="utf-8").write(s)
           PY
           test -f "$JAVA_DIR/widgets/SmallWidgetProvider.java"
           grep -q "SmallWidgetProvider" "$APP/AndroidManifest.xml"
+          grep -q "RECEIVE_BOOT_COMPLETED" "$APP/AndroidManifest.xml"
 
       - name: Dark launch screen
         run: |

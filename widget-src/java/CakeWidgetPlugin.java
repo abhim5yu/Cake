@@ -79,6 +79,11 @@ public class CakeWidgetPlugin extends Plugin {
         requestUpdate(ctx, "com.abhim5yu.cake.widgets.SmallWidgetProvider");
         requestUpdate(ctx, "com.abhim5yu.cake.widgets.MediumWidgetProvider");
         requestUpdate(ctx, "com.abhim5yu.cake.widgets.LargeWidgetProvider");
+        requestUpdate(ctx, "com.abhim5yu.cake.widgets.TwoByOneWidgetProvider");
+
+        // Make sure the daily midnight refresh alarm is armed. Cheap and
+        // idempotent, so doing it on every sync is fine.
+        WidgetUpdateScheduler.scheduleNext(ctx);
 
         JSObject ret = new JSObject();
         ret.put("count", out.length());

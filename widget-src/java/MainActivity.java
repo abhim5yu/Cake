@@ -7,6 +7,7 @@ import android.os.Looper;
 
 import com.abhim5yu.cake.widgets.CakeWidgetPlugin;
 import com.abhim5yu.cake.widgets.MediumWidgetProvider;
+import com.abhim5yu.cake.widgets.WidgetUpdateScheduler;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -17,6 +18,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CakeWidgetPlugin.class);
         super.onCreate(savedInstanceState);
         handleIntent(getIntent());
+        // Belt-and-braces: also (re)arm the daily widget refresh whenever the
+        // app is opened, in case the boot receiver didn't get a chance to run.
+        WidgetUpdateScheduler.scheduleNext(getApplicationContext());
     }
 
     @Override
