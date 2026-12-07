@@ -243,6 +243,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.row:focus-visib
  <div class="note" id="wd"></div>
 </div></div>
 
+<div class="ov" id="ovPrev"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pvn">
+ <div style="display:flex;justify-content:flex-end"><button class="ib" id="pvEdit" type="button" aria-label="Edit birthday"></button></div>
+ <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:-40px">
+  <div class="av" id="pvAv" style="width:84px;height:84px;font-size:30px"></div>
+  <h3 id="pvn" style="margin:10px 0 0;font-size:24px"></h3>
+  <div id="pvSub" style="color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums"></div>
+ </div>
+ <div style="display:flex;gap:10px;margin-top:22px;align-items:center">
+  <button class="btn full" id="pvWish" type="button">Send wishes</button>
+  <a class="ib" id="pvCall" href="#" style="display:none" aria-label="Call"></a>
+ </div>
+</div></div>
+
 <div class="ov" id="ovP"><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"><h4 id="dlgTitle"></h4><div class="dgrid" id="dlgGrid"></div></div></div>
 <canvas id="confetti"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -302,7 +315,7 @@ function av(p){var ph=cleanPhoto(p.photo);return ph?'<div class="av"><img alt=""
 function telHref(p){return"tel:"+String(p.phone).replace(/[^\d+]/g,"")}
 function callBtn(p){return p.phone?'<a class="ib" href="'+esc(telHref(p))+'" aria-label="Open dialer for '+esc(p.name)+'">'+CALL+'</a>':""}
 function subHtml(e){return'<span class="'+(e.days===0?"tdy":"")+'">'+rel(e.days)+'</span> · '+dl(e)+(e.turns!==null&&e.turns>0?" · turns "+e.turns:"")}
-function rowHtml(e,btn){var p=e.p;return'<div class="row" style="--i:'+Math.min(ri++,14)+'" data-edit="'+esc(p.id)+'" tabindex="0" role="button" aria-label="Edit '+esc(p.name)+'">'+av(p)+
+function rowHtml(e,btn){var p=e.p;return'<div class="row" style="--i:'+Math.min(ri++,14)+'" data-view="'+esc(p.id)+'" tabindex="0" role="button" aria-label="View '+esc(p.name)+'">'+av(p)+
  '<div class="mid"><b>'+esc(p.name)+'</b><span>'+subHtml(e)+'</span></div>'+callBtn(p)+
  (btn?'<button class="ib" data-wish="'+esc(p.id)+'" aria-label="Send wishes to '+esc(p.name)+'">'+PLANE+'</button>':'<span class="ib-sp"></span>')+'</div>'}
 function sec(title,arr,btn){return arr.length?'<div class="sec"><span>'+title+'</span><span>'+arr.length+'</span></div><div class="list">'+arr.map(function(e){return rowHtml(e,btn)}).join("")+'</div>':""}
@@ -455,6 +468,14 @@ $("fpick").onclick=function(){var c=navigator.contacts;
   if(!photo&&x.icon&&x.icon[0]){var r=new FileReader();r.onload=function(){openCrop(r.result)};r.readAsDataURL(x.icon[0])}else if(!photo)setPhoto(null)}).catch(function(){})}
  if(c.getProperties)c.getProperties().then(function(ps){run(ps.indexOf("icon")>-1?["name","tel","icon"]:["name","tel"])}).catch(function(){run(["name","tel"])});else run(["name","tel"])};
 
+function openPreview(id){var p=byId(id);if(!p)return;var t=today(),o=occ(p,t),age=p.year?o.year-p.year:null,ph=cleanPhoto(p.photo);
+ $("pvAv").className="av"+(ph?"":" t"+tint(p.name));$("pvAv").innerHTML=ph?'<img alt="" src="'+ph+'">':esc(ini(p.name));
+ $("pvn").textContent=p.name;$("pvSub").innerHTML=subHtml({days:o.days,date:o.date,turns:age})+(p.phone?" · "+esc(p.phone):"");
+ $("pvEdit").onclick=function(){closeOv("ovPrev");openForm(id)};$("pvWish").onclick=function(){closeOv("ovPrev");openWish(id)};
+ var ca=$("pvCall");if(p.phone){ca.href=telHref(p);ca.style.display="";ca.setAttribute("aria-label","Call "+p.name)}else ca.style.display="none";
+ openOv("ovPrev")}
+$("pvEdit").innerHTML=EDIT;$("pvCall").innerHTML=CALL;
+
 /* photo crop / zoom / adjust */
 var C={img:null,iw:0,ih:0,zoom:1,px:0,py:0,rot:0,br:100,ct:100},ptrs={},pinch0=0,zoom0=1;
 function cropDims(){var b=$("cropbox"),bw=b.clientWidth||240,bh=b.clientHeight||240,sw=C.rot%180?C.ih:C.iw,sh=C.rot%180?C.iw:C.ih,base=Math.max(bw/sw,bh/sh)||1;return{bw:bw,bh:bh,sw:sw,sh:sh,scale:base*C.zoom}}
@@ -564,9 +585,10 @@ $("saveTpl").onclick=function(){var t=$("wm").value.trim();if(!t){$("wd").textCo
 /* click routing */
 document.addEventListener("click",function(e){if(e.target.closest("a.ib,a.hcall"))return;
  var w=e.target.closest("[data-wish]");if(w){e.stopPropagation();openWish(w.dataset.wish);return}
+ var vw=e.target.closest("[data-view]");if(vw){openPreview(vw.dataset.view);return}
  var ed=e.target.closest("[data-edit]");if(ed){openForm(ed.dataset.edit);return}
  var ad=e.target.closest("[data-add]");if(ad)openForm(null,ad.getAttribute("data-add"))});
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("row"))openForm(e.target.dataset.edit)});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("row"))openPreview(e.target.dataset.view)});
 $("srch").oninput=function(){renderHome(false)};
 $("sclr").onclick=function(){$("srch").value="";renderHome(false);$("srch").focus()};
 
